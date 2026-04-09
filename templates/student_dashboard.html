@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard - Scholarship System</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f4f9;
+            color: #333;
+        }
+
+        header {
+            background-color: #007bff;
+            color: white;
+            padding: 1rem 0;
+            text-align: center;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 2rem auto;
+            padding: 2rem;
+        }
+
+        .profile-card {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .profile-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #007bff;
+            padding-bottom: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .profile-info {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+        }
+
+        .info-item {
+            padding: 0.5rem;
+        }
+
+        .info-label {
+            font-weight: bold;
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .info-value {
+            font-size: 1.1rem;
+            color: #333;
+            margin-top: 0.25rem;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            color: #007bff;
+            margin-bottom: 1rem;
+            border-bottom: 2px solid #007bff;
+            padding-bottom: 0.5rem;
+        }
+
+        .scholarship-grid {
+            display: grid;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .scholarship-card {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            padding: 1.5rem;
+            border-left: 4px solid #28a745;
+        }
+
+        .scholarship-card.ineligible {
+            border-left-color: #dc3545;
+            opacity: 0.8;
+        }
+
+        .scholarship-name {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 0.5rem;
+        }
+
+        .scholarship-details {
+            display: flex;
+            gap: 2rem;
+            margin-top: 0.5rem;
+        }
+
+        .detail-item {
+            font-size: 0.95rem;
+        }
+
+        .detail-label {
+            color: #666;
+            font-weight: 500;
+        }
+
+        .detail-value {
+            color: #333;
+            font-weight: bold;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            margin-top: 0.5rem;
+        }
+
+        .badge-success {
+            background-color: #d4edda;
+            color: #155724;
+        }
+
+        .badge-danger {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+
+        .reasons {
+            margin-top: 0.75rem;
+            padding: 0.5rem;
+            background-color: #fff3cd;
+            border-radius: 4px;
+            font-size: 0.9rem;
+        }
+
+        .reasons ul {
+            margin: 0.5rem 0 0 0;
+            padding-left: 1.5rem;
+        }
+
+        .reasons li {
+            color: #856404;
+        }
+
+        .logout-btn {
+            background-color: #dc3545;
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 1rem;
+            text-decoration: none;
+            display: inline-block;
+            transition: background-color 0.3s;
+        }
+
+        .logout-btn:hover {
+            background-color: #c82333;
+        }
+
+        .no-scholarships {
+            text-align: center;
+            padding: 2rem;
+            background: white;
+            border-radius: 8px;
+            color: #666;
+        }
+
+        .flash-messages {
+            padding: 10px;
+            margin-bottom: 20px;
+            border-radius: 4px;
+        }
+
+        .flash-success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .flash-error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>Student Dashboard</h1>
+    </header>
+
+    <div class="container">
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        {% for category, message in messages %}
+        <div class="flash-messages flash-{{ category }}">{{ message }}</div>
+        {% endfor %}
+        {% endif %}
+        {% endwith %}
+
+        <!-- Student Profile -->
+        <div class="profile-card">
+            <div class="profile-header">
+                <h2>My Profile</h2>
+                <a href="{{ url_for('logout') }}" class="logout-btn">Logout</a>
+            </div>
+            <div class="profile-info">
+                <div class="info-item">
+                    <div class="info-label">Name</div>
+                    <div class="info-value">{{ student.name }}</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Email</div>
+                    <div class="info-value">{{ student.email }}</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Date of Birth</div>
+                    <div class="info-value">{{ student.dob }}</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Phone</div>
+                    <div class="info-value">{{ student.phone }}</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Family Income</div>
+                    <div class="info-value">₹{{ student.income }}</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Marks</div>
+                    <div class="info-value">{{ student.marks }}%</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Eligible Scholarships -->
+        <h2 class="section-title">✅ Eligible Scholarships</h2>
+        {% if eligible %}
+        <div class="scholarship-grid">
+            {% for scholarship in eligible %}
+            <div class="scholarship-card">
+                <div class="scholarship-name">{{ scholarship.name }}</div>
+                <div class="scholarship-details">
+                    <div class="detail-item">
+                        <span class="detail-label">Income Limit:</span>
+                        <span class="detail-value">₹{{ scholarship.income_limit }}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Minimum Marks:</span>
+                        <span class="detail-value">{{ scholarship.min_marks }}%</span>
+                    </div>
+                </div>
+                <span class="badge badge-success">✓ You are eligible!</span>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="no-scholarships">
+            <p>No eligible scholarships found based on your current income and marks.</p>
+        </div>
+        {% endif %}
+
+        <!-- Ineligible Scholarships -->
+        {% if ineligible %}
+        <h2 class="section-title">❌ Ineligible Scholarships</h2>
+        <div class="scholarship-grid">
+            {% for scholarship in ineligible %}
+            <div class="scholarship-card ineligible">
+                <div class="scholarship-name">{{ scholarship.name }}</div>
+                <div class="scholarship-details">
+                    <div class="detail-item">
+                        <span class="detail-label">Income Limit:</span>
+                        <span class="detail-value">₹{{ scholarship.income_limit }}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Minimum Marks:</span>
+                        <span class="detail-value">{{ scholarship.min_marks }}%</span>
+                    </div>
+                </div>
+                <span class="badge badge-danger">✗ Not eligible</span>
+                <div class="reasons">
+                    <strong>Reasons:</strong>
+                    <ul>
+                        {% for reason in scholarship.reasons %}
+                        <li>{{ reason }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+    </div>
+
+</body>
+
+</html>
